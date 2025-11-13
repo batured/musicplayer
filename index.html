@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
     <style>
         :root {
             --bg-color: #121212;
@@ -232,10 +233,34 @@
             background-color: var(--secondary-surface-color);
             padding: 20px;
             overflow-y: auto;
+            display: flex;
+            flex-direction: column;
         }
         
-        .playlist h2 {
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 20px;
+        }
+
+        #add-music-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        #add-music-btn:hover {
+             background-color: var(--accent-color-hover);
+             transform: scale(1.1);
         }
 
         #playlist-ul {
@@ -362,7 +387,11 @@
             <audio id="audio" crossOrigin="anonymous"></audio>
         </main>
         <aside class="playlist">
-            <h2>Playlist</h2>
+            <div class="playlist-header">
+                <h2>Playlist</h2>
+                <button id="add-music-btn" title="Add Music">+</button>
+            </div>
+            <input type="file" id="file-input" multiple accept="audio/*" style="display: none;">
             <ul id="playlist-ul">
                 <!-- Playlist items will be injected by JS -->
             </ul>
@@ -387,6 +416,8 @@
             const playlistUl = document.getElementById('playlist-ul');
             const themeToggle = document.getElementById('theme-toggle');
             const visualizerCanvas = document.getElementById('visualizer');
+            const addMusicBtn = document.getElementById('add-music-btn');
+            const fileInput = document.getElementById('file-input');
 
             // --- ICONS ---
             const playIcon = `<svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>`;
@@ -438,14 +469,12 @@
 
             // --- STATE ---
             const playlist = [
-                { id: 1, title: "Ambient Chill", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", artwork: "https://picsum.photos/seed/1/500/500" },
-                { id: 2, title: "Electronic Dreams", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", artwork: "https://picsum.photos/seed/2/500/500" },
-                { id: 3, title: "Jazz Cafe", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", artwork: "https://picsum.photos/seed/3/500/500" },
-                { id: 4, title: "Pop Groove", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", artwork: "https://picsum.photos/seed/4/500/500" },
-                { id: 5, title: "Rock Anthem", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", artwork: "https://picsum.photos/seed/5/500/500" },
-                { id: 6, title: "Classical Serenity", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", artwork: "https://picsum.photos/seed/6/500/500" },
-                { id: 7, title: "Metal Mayhem", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", artwork: "https://picsum.photos/seed/7/500/500" },
-                { id: 8, title: "Retro Funk", artist: "SoundHelix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", artwork: "https://picsum.photos/seed/8/500/500" }
+                { title: "Lofi Chill", artist: "BoDleasons", url: "https://assets.mixkit.co/music/preview/mixkit-lofi-chill-121.mp3", artwork: "https://picsum.photos/seed/lofi/500/500" },
+                { title: "Sleepy Cat", artist: "Alejandro Magaña", url: "https://assets.mixkit.co/music/preview/mixkit-sleepy-cat-135.mp3", artwork: "https://picsum.photos/seed/cat/500/500" },
+                { title: "A Very Happy Christmas", artist: "All Good Folks", url: "https://assets.mixkit.co/music/preview/mixkit-a-very-happy-christmas-897.mp3", artwork: "https://picsum.photos/seed/christmas/500/500" },
+                { title: "Comical", artist: "Ahjay Stelino", url: "https://assets.mixkit.co/music/preview/mixkit-comical-2.mp3", artwork: "https://picsum.photos/seed/comical/500/500" },
+                { title: "Just Kidding", artist: "Sunsearcher", url: "https://assets.mixkit.co/music/preview/mixkit-just-kidding-35.mp3", artwork: "https://picsum.photos/seed/kidding/500/500" },
+                { title: "Hollidays", artist: "Grigoriy Nuzhny", url: "https://assets.mixkit.co/music/preview/mixkit-hollidays-690.mp3", artwork: "https://picsum.photos/seed/hollidays/500/500" }
             ];
 
             let currentTrackIndex = 0;
@@ -455,6 +484,7 @@
 
             // --- FUNCTIONS ---
             function loadTrack(index) {
+                if (index < 0 || index >= playlist.length) return;
                 const track = playlist[index];
                 trackTitle.textContent = track.title;
                 trackArtist.textContent = track.artist;
@@ -514,7 +544,7 @@
                 let newIndex;
                 do {
                     newIndex = Math.floor(Math.random() * playlist.length);
-                } while (newIndex === currentTrackIndex);
+                } while (playlist.length > 1 && newIndex === currentTrackIndex);
                 currentTrackIndex = newIndex;
                 loadTrack(currentTrackIndex);
                 playSong();
@@ -526,15 +556,6 @@
                     const progressPercent = (currentTime / duration) * 100;
                     progress.value = currentTime;
                     currentTimeEl.textContent = formatTime(currentTime);
-                }
-            }
-
-            function setProgress(e) {
-                const width = this.clientWidth;
-                const clickX = e.offsetX;
-                const duration = audio.duration;
-                if (duration) {
-                    audio.currentTime = (clickX / width) * duration;
                 }
             }
             
@@ -565,17 +586,18 @@
             }
 
             function toggleRepeat() {
+                const repeatIconSvg = `<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`;
                 if (repeatMode === 'off') {
                     repeatMode = 'all';
                     repeatBtn.classList.add('active');
-                    repeatBtn.innerHTML = `<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg><text x="10" y="16" font-size="8" fill="currentColor">All</text>`;
+                    repeatBtn.innerHTML = repeatIconSvg;
                 } else if (repeatMode === 'all') {
                     repeatMode = 'one';
-                    repeatBtn.innerHTML = `<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg><text x="10" y="16" font-size="8" fill="currentColor">1</text>`;
+                    repeatBtn.innerHTML = `<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path><text x="11.5" y="14" font-size="9" font-weight="bold" fill="currentColor" text-anchor="middle">1</text></svg>`;
                 } else {
                     repeatMode = 'off';
                     repeatBtn.classList.remove('active');
-                    repeatBtn.innerHTML = `<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`;
+                    repeatBtn.innerHTML = repeatIconSvg;
                 }
             }
 
@@ -585,24 +607,26 @@
                 return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
             }
             
-            function createPlaylist() {
-                playlist.forEach((track, index) => {
-                    const li = document.createElement('li');
-                    li.classList.add('playlist-item');
-                    li.dataset.index = index;
-                    li.innerHTML = `
-                        <img src="${track.artwork}" alt="${track.title}" class="playlist-artwork">
-                        <div class="playlist-info">
-                            <span class="playlist-title">${track.title}</span>
-                            <span class="playlist-artist">${track.artist}</span>
-                        </div>
-                    `;
-                    li.addEventListener('click', () => {
-                        loadTrack(index);
-                        playSong();
-                    });
-                    playlistUl.appendChild(li);
+            function addTrackToPlaylistUI(track, index) {
+                const li = document.createElement('li');
+                li.classList.add('playlist-item');
+                li.dataset.index = index;
+                li.innerHTML = `
+                    <img src="${track.artwork}" alt="${track.title}" class="playlist-artwork">
+                    <div class="playlist-info">
+                        <span class="playlist-title">${track.title}</span>
+                        <span class="playlist-artist">${track.artist}</span>
+                    </div>
+                `;
+                li.addEventListener('click', () => {
+                    loadTrack(index);
+                    playSong();
                 });
+                playlistUl.appendChild(li);
+            }
+
+            function createPlaylist() {
+                playlist.forEach(addTrackToPlaylistUI);
             }
 
             function updateActivePlaylistItem() {
@@ -633,6 +657,60 @@
                 localStorage.setItem('theme', newTheme);
                 applyTheme(newTheme);
             }
+            
+            // --- Add Music Functionality ---
+            function handleFileSelect(event) {
+                const files = event.target.files;
+                if (!files.length) return;
+
+                for (const file of files) {
+                    processFile(file);
+                }
+                // Clear the input value to allow selecting the same file again
+                fileInput.value = '';
+            }
+
+            function processFile(file) {
+                 window.jsmediatags.read(file, {
+                    onSuccess: (tag) => {
+                        const tags = tag.tags;
+                        const artwork = getArtworkUrl(tags.picture);
+                        const newTrack = {
+                            title: tags.title || file.name.replace(/\.[^/.]+$/, ""),
+                            artist: tags.artist || "Unknown Artist",
+                            url: URL.createObjectURL(file),
+                            artwork: artwork
+                        };
+                        playlist.push(newTrack);
+                        addTrackToPlaylistUI(newTrack, playlist.length - 1);
+                    },
+                    onError: (error) => {
+                        console.warn('Error reading media tags:', error);
+                        // Fallback for files with no tags or read errors
+                        const newTrack = {
+                            title: file.name.replace(/\.[^/.]+$/, ""),
+                            artist: "Unknown Artist",
+                            url: URL.createObjectURL(file),
+                            artwork: `https://picsum.photos/seed/${file.name}/100/100`
+                        };
+                        playlist.push(newTrack);
+                        addTrackToPlaylistUI(newTrack, playlist.length - 1);
+                    }
+                });
+            }
+
+            function getArtworkUrl(picture) {
+                if (!picture) {
+                    const seed = Math.random().toString(36).substring(7);
+                    return `https://picsum.photos/seed/${seed}/100/100`;
+                }
+                const { data, format } = picture;
+                let base64String = "";
+                for (let i = 0; i < data.length; i++) {
+                    base64String += String.fromCharCode(data[i]);
+                }
+                return `data:${format};base64,${window.btoa(base64String)}`;
+            }
 
 
             // --- EVENT LISTENERS ---
@@ -649,7 +727,8 @@
             shuffleBtn.addEventListener('click', toggleShuffle);
             repeatBtn.addEventListener('click', toggleRepeat);
             themeToggle.addEventListener('click', toggleTheme);
-            
+            addMusicBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
 
             // --- INITIALIZATION ---
             function init() {
